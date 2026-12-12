@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="neon-dusk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAIFU lite · imagen · video · escalar · describir</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600;700&family=Righteous&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('waifu-lite.theme');
+        if (saved) document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">W</span>
+      <span class="brand-name">WAIFU<em>lite</em></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab active" role="tab" aria-selected="true" data-view="image" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Imagen
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-view="video" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>Video
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-view="upscale" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/><path d="M3 9V3h6"/><path d="m9 3-6 6"/><path d="M21 15v6h-6"/><path d="m15 21 6-6"/></svg>Escalar
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-view="describe" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8"/><path d="M8 12.5h5"/></svg>Describir
+      </button>
+    </nav>
+    <div class="top-actions">
+      <div class="system" id="system-status" title="Estado del servidor">
+        <span class="dot" id="status-dot"></span>
+        <span id="status-text">conectando…</span>
+      </div>
+      <select id="theme-select" class="input theme-select" aria-label="Tema">
+        <option value="neon-dusk">Neon Dusk</option>
+        <option value="hud">HUD Terminal</option>
+        <option value="washi">Washi Light</option>
+        <option value="phosphor">Phosphor</option>
+      </select>
+      <a class="icon-btn" href="/" title="Abrir la interfaz completa" aria-label="Abrir la interfaz completa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================ IMAGEN ============================ -->
+    <section class="workspace" id="view-image" data-view="image">
+      <aside class="panel control">
+        <div class="panel-head">
+          <h2>Imagen</h2>
+          <span class="badge" id="image-model-badge">—</span>
+        </div>
+
+        <label class="field">
+          <span class="label">Modelo</span>
+          <select id="image-model" class="input"></select>
+        </label>
+
+        <label class="field grow">
+          <span class="label">Prompt</span>
+          <textarea id="image-prompt" class="input textarea" rows="4" placeholder="Describe la escena…"></textarea>
+        </label>
+
+        <label class="field">
+          <span class="label">Negativo <span class="hint">opcional</span></span>
+          <textarea id="image-negative" class="input textarea" rows="2" placeholder="lowres, bad anatomy…"></textarea>
+        </label>
+
+        <div class="field">
+          <span class="label">Tamaño</span>
+          <select id="image-size" class="input" aria-label="Tamaño"></select>
+        </div>
+
+        <div class="row gen3">
+          <label class="mini"><span>Pasos</span><input id="image-steps" class="input" type="number" min="1" max="150"></label>
+          <label class="mini"><span>CFG</span><input id="image-cfg" class="input" type="number" min="0" max="30" step="0.5"></label>
+          <div class="mini"><span>Semilla</span>
+            <span class="seed-inline">
+              <input id="image-seed" class="input" type="number" min="0" step="1">
+              <button id="image-seed-random" class="icon-btn" type="button" title="Semilla aleatoria" aria-label="Semilla aleatoria">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>Más opciones</summary>
+          <div class="advanced-body">
+            <div class="row three">
+              <label class="mini"><span>Ancho</span><input id="image-width" class="input" type="number" min="64" max="4096" step="8"></label>
+              <label class="mini"><span>Alto</span><input id="image-height" class="input" type="number" min="64" max="4096" step="8"></label>
+              <label class="mini"><span>Lote</span><input id="image-batch" class="input" type="number" min="1" max="4" value="1"></label>
+            </div>
+            <label class="field">
+              <span class="label">Estilo (preprompt)</span>
+              <select id="image-preprompt" class="input" aria-label="Preprompt"></select>
+            </label>
+            <div class="row two">
+              <label class="mini"><span>Sampler</span><select id="image-sampler" class="input"></select></label>
+              <label class="mini"><span>Scheduler</span><select id="image-scheduler" class="input"></select></label>
+            </div>
+            <div class="field">
+              <span class="label">LoRAs</span>
+              <div id="image-loras" class="chips"></div>
+            </div>
+            <div class="field">
+              <span class="label">Imagen de referencia <span class="hint">img2img</span></span>
+              <div id="image-ref-drop" class="drop drop-inline" tabindex="0">
+                <input id="image-ref-file" type="file" accept="image/*" hidden>
+                <div class="drop-empty">Arrastra una imagen o <u>haz clic</u></div>
+                <div class="drop-preview hidden"><img alt="referencia"><button type="button" class="mini-x" aria-label="Quitar">×</button></div>
+              </div>
+              <label class="mini hidden" id="image-strength-wrap"><span>Fuerza <b id="image-strength-val">0.60</b></span>
+                <input id="image-strength" type="range" min="0.05" max="1" step="0.05" value="0.6">
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <div class="control-footer">
+        <div class="actions">
+          <button id="image-generate" class="btn primary" type="button">
+            <span>Generar</span>
+          </button>
+          <button id="image-cancel" class="btn ghost hidden" type="button">Cancelar</button>
+        </div>
+        <div class="progress hidden" id="image-progress">
+          <div class="bar"><i></i></div>
+          <span class="progress-text">Encolando…</span>
+        </div>
+        </div>
+      </aside>
+
+      <div class="stage-col">
+        <div class="panel stage" id="image-stage">
+          <div class="stage-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <p>Tu imagen aparecerá aquí.</p>
+            <span>Genera una nueva o elige algo de “Recientes”.</span>
+          </div>
+          <div class="stage-media hidden" id="image-media"></div>
+          <div class="stage-bar hidden" id="image-bar">
+            <div class="stage-meta" id="image-meta"></div>
+            <div class="stage-tools">
+              <a class="btn small" id="image-download" download>Descargar</a>
+              <button class="btn small" type="button" data-act="upscale">Escalar</button>
+              <button class="btn small" type="button" data-act="animate">Animar</button>
+              <button class="btn small" type="button" data-act="describe">Describir</button>
+              <button class="btn small ghost" type="button" data-act="reuse">Reusar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel recent-panel">
+          <div class="panel-head">
+            <h3>Recientes <span class="hint" id="image-recent-count"></span></h3>
+            <div class="row tight">
+              <button class="icon-btn" id="image-recent-refresh" type="button" title="Actualizar" aria-label="Actualizar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button class="icon-btn" id="image-recent-more" type="button" title="Ver más" aria-label="Ver más">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="recent-grid" id="image-recent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ VIDEO ============================ -->
+    <section class="workspace hidden" id="view-video" data-view="video">
+      <aside class="panel control">
+        <div class="panel-head">
+          <h2>Video</h2>
+          <span class="badge">Wan 2.2</span>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <span class="label">Primer fotograma</span>
+            <button class="btn tiny ghost" id="video-first-pick" type="button">Elegir de recientes</button>
+          </div>
+          <div id="video-first-drop" class="drop drop-frame" tabindex="0">
+            <input id="video-first-file" type="file" accept="image/*" hidden>
+            <div class="drop-empty">Arrastra una imagen o <u>haz clic</u></div>
+            <div class="drop-preview hidden"><img alt="primer fotograma"><button type="button" class="mini-x" aria-label="Quitar">×</button></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Modo</span>
+          <div class="segmented" id="video-mode" role="group">
+            <button type="button" data-value="i2v" class="active">Imagen → video</button>
+            <button type="button" data-value="flf2v">Primer y último</button>
+          </div>
+        </div>
+
+        <div class="field hidden" id="video-last-wrap">
+          <span class="label">Último fotograma</span>
+          <div id="video-last-drop" class="drop drop-inline" tabindex="0">
+            <input id="video-last-file" type="file" accept="image/*" hidden>
+            <div class="drop-empty">Arrastra una imagen o <u>haz clic</u></div>
+            <div class="drop-preview hidden"><img alt="último fotograma"><button type="button" class="mini-x" aria-label="Quitar">×</button></div>
+          </div>
+        </div>
+
+        <label class="field grow">
+          <span class="label">Movimiento / prompt</span>
+          <textarea id="video-prompt" class="input textarea" rows="3" placeholder="Describe el movimiento: cámara, acción, ambiente…"></textarea>
+        </label>
+
+        <div class="field">
+          <span class="label">Calidad</span>
+          <div class="segmented" id="video-preset" role="group"></div>
+          <span class="hint" id="video-preset-note"></span>
+        </div>
+
+        <div class="row two">
+          <div class="field">
+            <span class="label">Formato</span>
+            <div class="segmented" id="video-aspect" role="group">
+              <button type="button" data-value="vertical" class="active">Vertical</button>
+              <button type="button" data-value="horizontal">Horizontal</button>
+            </div>
+          </div>
+          <label class="mini"><span>Duración (s)</span><input id="video-seconds" class="input" type="number" min="1" max="15" value="5"></label>
+        </div>
+
+        <details class="advanced">
+          <summary>Más opciones</summary>
+          <div class="advanced-body">
+            <label class="field">
+              <span class="label">Negativo <span class="hint">opcional</span></span>
+              <textarea id="video-negative" class="input textarea" rows="2" placeholder="static, blurry…"></textarea>
+            </label>
+            <label class="field">
+              <span class="label">Semilla</span>
+              <div class="row seed-row">
+                <input id="video-seed" class="input" type="number" min="0" step="1" value="42">
+                <button id="video-seed-random" class="icon-btn" type="button" title="Semilla aleatoria" aria-label="Semilla aleatoria">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="16" cy="16" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </label>
+            <label class="field">
+              <span class="label">Modelo Wan</span>
+              <select id="video-wan-model" class="input" aria-label="Modelo Wan">
+                <option value="nsfw_aio">AIO v10 (NSFW + SFW)</option>
+                <option value="dual">Dual estándar</option>
+              </select>
+            </label>
+            <div id="video-manual" class="hidden">
+              <div class="row two">
+                <label class="mini"><span>Ancho</span><input id="video-width" class="input" type="number" min="64" max="1344" step="8" value="432"></label>
+                <label class="mini"><span>Alto</span><input id="video-height" class="input" type="number" min="64" max="1344" step="8" value="768"></label>
+              </div>
+              <div class="row two">
+                <label class="mini"><span>Sampler</span><select id="video-sampler" class="input"></select></label>
+                <label class="mini"><span>Scheduler</span><select id="video-scheduler" class="input"></select></label>
+              </div>
+              <div class="row two">
+                <label class="mini"><span>Pasos</span><input id="video-steps" class="input" type="number" min="1" max="200" value="20"></label>
+                <label class="mini"><span>Shift</span><input id="video-shift" class="input" type="number" min="0.1" step="0.1" value="8"></label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="control-footer">
+        <div class="actions">
+          <button id="video-generate" class="btn primary" type="button"><span>Generar video</span></button>
+          <button id="video-cancel" class="btn ghost hidden" type="button">Cancelar</button>
+        </div>
+        <div class="progress hidden" id="video-progress">
+          <div class="bar"><i></i></div>
+          <span class="progress-text">Encolando…</span>
+        </div>
+        </div>
+      </aside>
+
+      <div class="stage-col">
+        <div class="panel stage" id="video-stage">
+          <div class="stage-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+            <p>Tu video aparecerá aquí.</p>
+            <span>Elige un primer fotograma y describe el movimiento.</span>
+          </div>
+          <div class="stage-media hidden" id="video-media"></div>
+          <div class="stage-bar hidden" id="video-bar">
+            <div class="stage-meta" id="video-meta"></div>
+            <div class="stage-tools">
+              <a class="btn small" id="video-download" download>Descargar</a>
+              <button class="btn small" type="button" data-act="upscale">Escalar</button>
+              <button class="btn small" type="button" data-act="fps">Interpolar fps</button>
+              <button class="btn small ghost" type="button" data-act="reuse">Reusar ajustes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel recent-panel">
+          <div class="panel-head">
+            <h3>Videos recientes <span class="hint" id="video-recent-count"></span></h3>
+            <div class="row tight">
+              <button class="icon-btn" id="video-recent-refresh" type="button" title="Actualizar" aria-label="Actualizar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button class="icon-btn" id="video-recent-more" type="button" title="Ver más" aria-label="Ver más">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="recent-grid" id="video-recent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ESCALAR ============================ -->
+    <section class="workspace hidden" id="view-upscale" data-view="upscale">
+      <aside class="panel control">
+        <div class="panel-head">
+          <h2>Escalar</h2>
+          <span class="badge" id="upscale-kind-badge">—</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Origen</span>
+          <div id="upscale-drop" class="drop" tabindex="0">
+            <input id="upscale-file" type="file" accept="image/*,video/mp4,video/webm" hidden>
+            <div class="drop-empty">Arrastra una imagen o video<br><u>o haz clic para elegir</u></div>
+            <div class="drop-preview hidden"><img alt="origen"><button type="button" class="mini-x" aria-label="Quitar">×</button></div>
+          </div>
+          <div class="row tight">
+            <button class="btn small ghost" id="upscale-pick-image" type="button">Elegir imagen</button>
+            <button class="btn small ghost" id="upscale-pick-video" type="button">Elegir video</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="label">Modelo</span>
+          <select id="upscale-model" class="input" aria-label="Modelo de escalado"></select>
+        </label>
+
+        <div class="field" id="upscale-image-opts">
+          <span class="label">Ampliación</span>
+          <div class="segmented" id="upscale-passes" role="group">
+            <button type="button" data-value="1" class="active">×2</button>
+            <button type="button" data-value="2">×4</button>
+          </div>
+        </div>
+
+        <div class="field" id="upscale-video-opts">
+          <span class="label">Modo de video</span>
+          <div class="segmented" id="upscale-video-mode" role="group">
+            <button type="button" data-value="scale" class="active">Escalar</button>
+            <button type="button" data-value="fps">Interpolar fps</button>
+          </div>
+          <div id="upscale-video-scale-opts">
+            <label class="check"><input id="upscale-rife" type="checkbox"> Interpolar ×2 al escalar</label>
+            <div class="row two hidden" id="upscale-rife-opts">
+              <label class="mini"><span>Modelo RIFE</span><select id="upscale-rife-ckpt" class="input"></select></label>
+            </div>
+          </div>
+          <div class="hidden" id="upscale-fps-opts">
+            <div class="row two">
+              <label class="mini"><span>Multiplicador</span>
+                <select id="upscale-fps-mult" class="input"><option value="2">×2</option><option value="4">×4</option></select>
+              </label>
+              <label class="mini"><span>Modelo RIFE</span><select id="upscale-fps-ckpt" class="input"></select></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Nitidez</span>
+          <select id="upscale-sharpen" class="input" aria-label="Nitidez">
+            <option value="0">Sin mejora</option>
+            <option value="1" selected>Suave</option>
+            <option value="2">Fuerte</option>
+          </select>
+        </div>
+
+        <div class="preflight" id="upscale-preflight">Elige un origen para calcular el resultado.</div>
+
+        <div class="control-footer">
+        <div class="actions">
+          <button id="upscale-generate" class="btn primary" type="button"><span>Escalar</span></button>
+          <button id="upscale-cancel" class="btn ghost hidden" type="button">Cancelar</button>
+        </div>
+        <div class="progress hidden" id="upscale-progress">
+          <div class="bar"><i></i></div>
+          <span class="progress-text">Encolando…</span>
+        </div>
+        </div>
+      </aside>
+
+      <div class="stage-col">
+        <div class="panel stage" id="upscale-stage">
+          <div class="stage-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg>
+            <p>El resultado escalado aparecerá aquí.</p>
+            <span>Imágenes ×2/×4 y videos con audio.</span>
+          </div>
+          <div class="stage-media hidden" id="upscale-media"></div>
+          <div class="stage-bar hidden" id="upscale-bar">
+            <div class="stage-meta" id="upscale-meta"></div>
+            <div class="stage-tools">
+              <a class="btn small" id="upscale-download" download>Descargar</a>
+              <button class="btn small ghost" type="button" data-act="reuse">Escalar otra vez</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel recent-panel">
+          <div class="panel-head">
+            <h3>Escalados recientes <span class="hint" id="upscale-recent-count"></span></h3>
+            <div class="row tight">
+              <button class="icon-btn" id="upscale-recent-refresh" type="button" title="Actualizar" aria-label="Actualizar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="recent-grid" id="upscale-recent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ DESCRIBIR ============================ -->
+    <section class="workspace hidden" id="view-describe" data-view="describe">
+      <aside class="panel control">
+        <div class="panel-head">
+          <h2>Describir</h2>
+          <span class="badge">WD14 + VL</span>
+        </div>
+
+        <div class="field">
+          <span class="label">Imagen</span>
+          <div id="describe-drop" class="drop" tabindex="0">
+            <input id="describe-file" type="file" accept="image/*" hidden>
+            <div class="drop-empty">Arrastra una imagen<br><u>o haz clic para elegir</u></div>
+            <div class="drop-preview hidden"><img alt="imagen"><button type="button" class="mini-x" aria-label="Quitar">×</button></div>
+          </div>
+          <button class="btn small ghost" id="describe-pick" type="button">Elegir de recientes</button>
+        </div>
+
+        <div class="field">
+          <span class="label">Qué quieres obtener</span>
+          <div class="segmented" id="describe-mode" role="group">
+            <button type="button" data-value="unified" class="active">Todo</button>
+            <button type="button" data-value="caption">Descripción</button>
+            <button type="button" data-value="tags">Tags</button>
+          </div>
+        </div>
+
+        <div class="control-footer">
+        <div class="actions">
+          <button id="describe-run" class="btn primary" type="button"><span>Describir</span></button>
+        </div>
+        <div class="progress hidden" id="describe-progress">
+          <div class="bar indeterminate"><i></i></div>
+          <span class="progress-text">Analizando…</span>
+        </div>
+        </div>
+      </aside>
+
+      <div class="stage-col">
+        <div class="panel stage describe-stage" id="describe-stage">
+          <div class="stage-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8"/><path d="M8 12.5h5"/></svg>
+            <p>La descripción aparecerá aquí.</p>
+            <span>Elige una imagen generada o sube una tuya.</span>
+          </div>
+          <div class="stage-media hidden" id="describe-media"></div>
+          <div class="describe-out hidden" id="describe-out">
+            <div class="out-block" id="describe-caption-block">
+              <div class="out-head"><h4>Descripción</h4><button class="btn tiny ghost" type="button" data-copy="caption">Copiar</button></div>
+              <p id="describe-caption" class="caption"></p>
+            </div>
+            <div class="out-block" id="describe-tags-block">
+              <div class="out-head"><h4>Tags</h4><button class="btn tiny ghost" type="button" data-copy="tags">Copiar</button></div>
+              <div id="describe-tags" class="chips tags"></div>
+            </div>
+            <div class="out-block" id="describe-prompt-block">
+              <div class="out-head"><h4>Prompt sugerido</h4><button class="btn tiny ghost" type="button" data-copy="prompt">Copiar</button><button class="btn tiny" type="button" id="describe-send-image">Usar en Imagen</button></div>
+              <p id="describe-prompt" class="mono"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel recent-panel">
+          <div class="panel-head">
+            <h3>Imágenes recientes <span class="hint" id="describe-recent-count"></span></h3>
+            <div class="row tight">
+              <button class="icon-btn" id="describe-recent-refresh" type="button" title="Actualizar" aria-label="Actualizar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="recent-grid" id="describe-recent"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= MODAL: elegir de galería ======================= -->
+  <div class="modal hidden" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-card panel">
+      <div class="panel-head">
+        <h3 id="picker-title">Elegir de la galería</h3>
+        <button class="icon-btn" id="picker-close" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="segmented" id="picker-kind" role="group">
+        <button type="button" data-value="image" class="active">Imágenes</button>
+        <button type="button" data-value="video">Videos</button>
+        <button type="button" data-value="all">Todo</button>
+      </div>
+      <div class="picker-grid" id="picker-grid"></div>
+      <div class="row spread">
+        <button class="btn small ghost" id="picker-more" type="button">Cargar más</button>
+        <span class="hint" id="picker-count"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- Lightbox -->
+  <div class="modal hidden" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button class="icon-btn lightbox-close" id="lightbox-close" type="button" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div id="lightbox-media"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
