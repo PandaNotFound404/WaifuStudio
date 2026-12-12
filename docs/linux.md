@@ -24,7 +24,7 @@ The Linux path was validated on Ubuntu 24.04 x86_64 with an NVIDIA RTX 5000 Ada
 ```bash
 git clone https://github.com/gusnion/WaifuStudio.git
 cd WaifuStudio
-./install-linux.sh
+./install.sh
 ```
 
 This installs the app dependencies, ComfyUI v0.42.5 at the pinned commit, the
@@ -34,18 +34,14 @@ by default.
 Optional components:
 
 ```bash
-# 3 recommended checkpoints + RealESRGAN x2
-WITH_MODELS=1 ./install-linux.sh
-
-# Local LLM: llama.cpp CPU + Qwen3.5-9B + mmproj
-WITH_LLM=1 ./install-linux.sh
-
-# WD14 tagger for fast image tags (Vision)
-WITH_VISION=1 ./install-linux.sh
-
-# Everything
-WITH_MODELS=1 WITH_LLM=1 WITH_VISION=1 ./install-linux.sh
+./install.sh --models    # 3 recommended checkpoints + RealESRGAN x2
+./install.sh --llm       # llama.cpp CPU + Qwen3.5-9B + mmproj
+./install.sh --vision    # onnxruntime + WD14 tagger
+./install.sh --all       # everything above
 ```
+
+The flags are equivalent to the old environment variables
+(`WITH_MODELS=1 WITH_LLM=1 WITH_VISION=1 ./install-linux.sh`).
 
 The installer is idempotent. It never overwrites `data/`, `ComfyUI/models/` or
 your gallery.
@@ -61,7 +57,8 @@ WAIFU_ROOT=/opt/WaifuStudio ./install-linux.sh
 
 ```bash
 ./start-linux.sh
-# open http://127.0.0.1:8765
+# open http://127.0.0.1:8765        (lite interface, default)
+# full studio: http://127.0.0.1:8765/classic
 
 ./stop-linux.sh
 ```

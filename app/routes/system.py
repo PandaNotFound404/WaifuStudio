@@ -1,6 +1,7 @@
-"""Rutas del sistema y UI web (GET /).
+"""Rutas del sistema y UI web (GET /, GET /classic).
 
-Qué hace: sirve la plantilla principal HTML de la interfaz (templates/index.html).
+Qué hace: sirve la interfaz lite por defecto en `/` y la interfaz completa
+(templates/index.html) en `/classic`.
 Qué no hace: no procesa generación de medios ni lógica de catálogos (la salud del sistema opera vía CLI python -m app.health).
 Dependencias: Jinja2Templates, app.config.APP_ROOT.
 """
@@ -23,6 +24,7 @@ from app.first_run import first_run_report
 
 TEMPLATES_DIR = APP_ROOT / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+LITE_INDEX = APP_ROOT / "static" / "lite" / "index.html"
 
 router = APIRouter()
 
@@ -83,10 +85,23 @@ async def first_run(request: Request) -> dict:
     return first_run_report(request.app.state.config)
 
 
-@router.get("/", response_class=HTMLResponse)
-async def index(request: Request) -> Any:
+def _classic_response(request: Request) -> Any:
     return templates.TemplateResponse(
         request,
         "index.html",
         {"title": "WAIFU", "build": BUILD_STAMP, "build_mtime": BUILD_MTIME},
     )
+
+
+@router.get("/")
+async def index(request: Request) -> Any:
+    """Interfaz lite por defecto; si falta, cae a la interfaz completa."""
+    if LITE_INDEX.is_file():
+        return FileResponse(LITE_INDEX)
+    return _classic_response(request)
+
+
+@router.get("/classic", response_class=HTMLResponse)
+async def classic(request: Request) -> Any:
+    """Interfaz completa original (editor, audio, timeline, OCs, etc.)."""
+    return _classic_response(request)

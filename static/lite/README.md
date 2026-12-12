@@ -9,13 +9,21 @@ Interfaz reducida de WaifuStudio pensada para cuatro tareas:
 
 ## Cómo abrirla
 
-La app completa sigue en `/` y esta interfaz vive en:
+Esta interfaz es la que se sirve por defecto:
 
 ```
-http://127.0.0.1:8765/static/lite/index.html
+http://127.0.0.1:8765/
 ```
 
-No necesita compilación ni backend propio: usa los mismos endpoints `/api/*` y `/media/*` del servidor de WaifuStudio.
+La interfaz completa original sigue disponible en:
+
+```
+http://127.0.0.1:8765/classic
+```
+
+No necesita compilación ni backend propio: usa los mismos endpoints `/api/*` y
+`/media/*` del servidor de WaifuStudio. Los archivos también se pueden abrir
+directamente en `/static/lite/index.html`.
 
 ## Archivos
 

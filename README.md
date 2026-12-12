@@ -83,19 +83,23 @@ The Windows installer is not used on Linux. From a git clone:
 ```bash
 git clone https://github.com/gusnion/WaifuStudio.git
 cd WaifuStudio
-./install-linux.sh
+./install.sh --all
 ./start-linux.sh
 ```
 
-`install-linux.sh` installs the app dependencies, ComfyUI v0.42.5, the pinned custom nodes, FFmpeg and torch cu130. It needs an NVIDIA GPU with a recent driver and `sudo` for system packages.
-
-Optional components:
+`install.sh` installs the app dependencies, ComfyUI v0.42.5, the pinned custom nodes, FFmpeg and torch cu130. `--all` adds the recommended checkpoints, the local LLM and the WD14 tagger. It needs an NVIDIA GPU with a recent driver and `sudo` for system packages.
 
 ```bash
-WITH_MODELS=1 ./install-linux.sh   # 3 recommended checkpoints + RealESRGAN x2
-WITH_LLM=1 ./install-linux.sh      # llama.cpp CPU + Qwen3.5-9B + mmproj
-WITH_VISION=1 ./install-linux.sh   # onnxruntime + WD14 tags
+./install.sh             # base only
+./install.sh --all       # base + models + LLM + vision
+./install.sh --models    # 3 recommended checkpoints + RealESRGAN x2
+./install.sh --llm       # llama.cpp CPU + Qwen3.5-9B + mmproj
+./install.sh --vision    # onnxruntime + WD14 tags
 ```
+
+The **lite** interface is served by default at `http://127.0.0.1:8765/`
+(image, video, upscale, describe). The full studio stays available at
+`http://127.0.0.1:8765/classic`.
 
 Stop with `./stop-linux.sh`. Logs go to `data/logs/`; `./healthcheck.sh` prints paths and service status. Full Linux guide: [`docs/linux.md`](docs/linux.md).
 

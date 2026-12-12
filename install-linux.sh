@@ -2,8 +2,12 @@
 # WaifuStudio — instalador Linux (Ubuntu 22.04/24.04 + GPU NVIDIA).
 #
 # Uso:
-#   ./install-linux.sh
-#   WITH_MODELS=1 WITH_LLM=1 WITH_VISION=1 ./install-linux.sh
+#   ./install.sh                 instalacion base
+#   ./install.sh --all           base + modelos + LLM + vision
+#   ./install.sh --models --llm --vision
+#
+# Tambien:  ./install-linux.sh [--all|--models|--llm|--vision]
+#           WITH_MODELS=1 WITH_LLM=1 WITH_VISION=1 ./install-linux.sh
 #
 # Variables:
 #   WAIFU_ROOT    raiz del repo (por defecto, el directorio de este script)
@@ -22,6 +26,18 @@ TORCH_INDEX="https://download.pytorch.org/whl/cu130"
 WITH_LLM="${WITH_LLM:-0}"
 WITH_MODELS="${WITH_MODELS:-0}"
 WITH_VISION="${WITH_VISION:-0}"
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --all) WITH_MODELS=1; WITH_LLM=1; WITH_VISION=1 ;;
+    --models) WITH_MODELS=1 ;;
+    --llm) WITH_LLM=1 ;;
+    --vision) WITH_VISION=1 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    *) echo "Opcion desconocida: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
 
 step() { echo; echo "===== [$(date +%H:%M:%S)] $* ====="; }
 warn() { echo "WARN: $*"; }
