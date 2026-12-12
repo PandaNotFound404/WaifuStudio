@@ -33,7 +33,7 @@ while [ "$#" -gt 0 ]; do
     --models) WITH_MODELS=1 ;;
     --llm) WITH_LLM=1 ;;
     --vision) WITH_VISION=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
     *) echo "Opcion desconocida: $1" >&2; exit 2 ;;
   esac
   shift
